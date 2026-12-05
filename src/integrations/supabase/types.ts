@@ -24,7 +24,7 @@ export type Database = {
           decision_email_status: string | null
           decision_email_to: string | null
           decision_email_type: string | null
-          email_log: Json
+          email_log: NonNullable<Json>
           handle: string
           id: string
           links: string | null
@@ -35,6 +35,7 @@ export type Database = {
           reviewed_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           contact?: string | null
           created_at?: string
@@ -44,7 +45,7 @@ export type Database = {
           decision_email_status?: string | null
           decision_email_to?: string | null
           decision_email_type?: string | null
-          email_log?: Json
+          email_log?: NonNullable<Json>
           handle: string
           id?: string
           links?: string | null
@@ -64,7 +65,7 @@ export type Database = {
           decision_email_status?: string | null
           decision_email_to?: string | null
           decision_email_type?: string | null
-          email_log?: Json
+          email_log?: NonNullable<Json>
           handle?: string
           id?: string
           links?: string | null
@@ -90,6 +91,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           code: string
@@ -130,9 +132,10 @@ export type Database = {
           platform: string | null
           published: boolean
           role: string
-          socials: Json
+          socials: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           aliases?: string
           bio?: string
@@ -146,7 +149,7 @@ export type Database = {
           platform?: string | null
           published?: boolean
           role?: string
-          socials?: Json
+          socials?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -162,7 +165,7 @@ export type Database = {
           platform?: string | null
           published?: boolean
           role?: string
-          socials?: Json
+          socials?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -173,15 +176,16 @@ export type Database = {
           id: number
           link: string | null
           message: string
-          messages: Json
+          messages: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           enabled?: boolean
           id?: number
           link?: string | null
           message?: string
-          messages?: Json
+          messages?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -189,7 +193,7 @@ export type Database = {
           id?: number
           link?: string | null
           message?: string
-          messages?: Json
+          messages?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -203,6 +207,7 @@ export type Database = {
           title: string
           tone: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
