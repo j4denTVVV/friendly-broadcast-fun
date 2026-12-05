@@ -185,3 +185,4 @@ export const upcoming: UpcomingItem[] = [];
  * SOCIALS — only real, official accounts. Empty until confirmed.
  * ------------------------------------------------------------------- */
 export const officialSocials: SocialLink[] = [];
+export { roster } from "./roster-data";
