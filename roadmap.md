@@ -28,3 +28,9 @@
 - [ ] Improve application and control-room layouts without changing their behaviour
 - [ ] Verify public routes, search/reveal/spin, navigation, responsive layouts and reduced motion
 - [ ] Verify application submission and unlocked control-room workflows where credentials permit
+
+## Public guests directory
+- [ ] "The Guests" public directory with search/filter and per-creator SEO pages (server-rendered, Person data, sitemap)
+- [ ] Keep "Who's Inside?" as a separate guessing game; inside status stays private on the server
+- [ ] Manage new profile fields and inside status in the control room
+- [ ] Live badge next to guests only when they are live on Twitch (needs Twitch connection)

@@ -118,55 +118,92 @@ export type Database = {
         }
         Relationships: []
       }
+      guest_presence: {
+        Row: {
+          file: string
+          inside: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          file: string
+          inside?: boolean
+          updated_at?: string
+        }
+        Update: {
+          file?: string
+          inside?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       guests: {
         Row: {
           aliases: string
+          background: string
           bio: string
+          categories: string
           clearance: string
           created_at: string
           deleted: boolean
           file: string
+          highlights: string
           id: string
           image_url: string | null
+          location: string | null
           name: string
           platform: string | null
           published: boolean
           role: string
           socials: NonNullable<Json>
+          streaming_history: string
           updated_at: string
+          username: string | null
         }
         ComputedFields: never
         Insert: {
           aliases?: string
+          background?: string
           bio?: string
+          categories?: string
           clearance?: string
           created_at?: string
           deleted?: boolean
           file: string
+          highlights?: string
           id?: string
           image_url?: string | null
+          location?: string | null
           name: string
           platform?: string | null
           published?: boolean
           role?: string
           socials?: NonNullable<Json>
+          streaming_history?: string
           updated_at?: string
+          username?: string | null
         }
         Update: {
           aliases?: string
+          background?: string
           bio?: string
+          categories?: string
           clearance?: string
           created_at?: string
           deleted?: boolean
           file?: string
+          highlights?: string
           id?: string
           image_url?: string | null
+          location?: string | null
           name?: string
           platform?: string | null
           published?: boolean
           role?: string
           socials?: NonNullable<Json>
+          streaming_history?: string
           updated_at?: string
+          username?: string | null
         }
         Relationships: []
       }
