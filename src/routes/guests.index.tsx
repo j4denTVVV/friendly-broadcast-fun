@@ -25,7 +25,7 @@ function GuestsPage() {
   const platforms = [...new Set(guests.flatMap(g => g.socials.map(s => s.platform)))].sort();
   const categories = [...new Set(guests.flatMap(g => g.categories))].sort();
   const filtered = guests.filter(g => `${g.name} ${g.username} ${g.bio}`.toLowerCase().includes(q.toLowerCase()) && (!platform || g.socials.some(s => s.platform === platform)) && (!category || g.categories.includes(category)));
-  const update = (key: 'q' | 'platform' | 'category', value: string) => { void navigate({ to: '/guests', search: prev => ({ ...prev, [key]: value }), replace: true, resetScroll: false }); };
+  const update = (key: 'q' | 'platform' | 'category', value: string) => { void navigate({ to: '/guests', search: { q, platform, category, [key]: value }, replace: true, resetScroll: false }); };
   return <PageShell kicker="Prison Stream / Creator directory" title="The Guests" subtitle="The creators. The personalities. The stories behind Prison Stream.">
     <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-y border-border py-4"><p className="font-mono text-[11px] uppercase text-muted-foreground">{guests.length} creator profiles</p><Link to="/roster" className="font-mono text-[11px] uppercase text-rust">Who's inside? →</Link></div>
     <div className="mb-8 grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px_200px]">

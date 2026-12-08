@@ -32,6 +32,10 @@
 ## Public guests directory
 - [ ] Continue directory, public profiles, private mystery checks and Twitch live indicators; verify desktop/mobile and public page source
 - [ ] "The Guests" public directory with search/filter and per-creator SEO pages (server-rendered, Person data, sitemap)
+- [x] Add public directory and individual profiles with search/filter, existing biographies and profile metadata
+- [ ] Install and verify sitemap entries for public creator profiles
 - [ ] Keep "Who's Inside?" as a separate guessing game; inside status stays private on the server
 - [ ] Manage new profile fields and inside status in the control room
 - [ ] Live badge next to guests only when they are live on Twitch (needs Twitch connection)
+- [x] Connect Twitch and implement server-side live checks and directory/profile badges
+- [ ] Verify live Twitch responses, profile editing and mystery flows end-to-end; add rule tests
