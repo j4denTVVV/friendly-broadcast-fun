@@ -1,4 +1,4 @@
-import { roster as baseRoster, type RosterEntry } from "@/config/prison";
+import { type RosterEntry } from "@/config/prison";
 
 /** Guests added from the control room, merged in at runtime. */
 let guestEntries: RosterEntry[] = [];
@@ -7,18 +7,7 @@ export function setGuestEntries(entries: RosterEntry[], removed: string[] = []) 
   guestEntries = entries;
   removedFiles = new Set(removed);
 }
-function allEntries(): RosterEntry[] {
-  const overrides = new Map(guestEntries.map((g) => [g.file, g]));
-  const merged = baseRoster
-    .filter((r) => !removedFiles.has(r.file))
-    .map((r) => {
-      const o = overrides.get(r.file);
-      if (!o) return r;
-      overrides.delete(r.file);
-      return { ...r, ...o, ...(o.image ? {} : r.image ? { image: r.image } : {}) };
-    });
-  return [...merged, ...overrides.values()];
-}
+function allEntries(): RosterEntry[] { return guestEntries.filter(r => !removedFiles.has(r.file)); }
 
 /** Visitors only see the identities they have personally unsealed. */
 export const UNSEALED_STORAGE_KEY = "ps-unsealed-files";
@@ -50,24 +39,11 @@ export function readUnsealedFiles(): string[] {
 }
 
 /** Every real file gets a slot; only public or personally unsealed files show details. */
-export function getRosterFiles(unsealed: string[] = [], admin: boolean = isAdminView()): RosterEntry[] {
-  return allEntries()
-    .filter((r) => r.revealed || admin)
-    .sort((a, b) => a.file.localeCompare(b.file, undefined, { numeric: true }))
-    .map((entry) =>
-      clearanceOf(entry) === "REVEALED" || unsealed.includes(entry.file) || admin
-        ? { ...entry, revealed: true }
-        : { file: entry.file, revealed: false, ...(hintFor(entry) ? { hint: hintFor(entry) as string } : {}), ...(entry.role ? { role: entry.role } : {}) },
-    );
+export function getRosterFiles(_unsealed: string[] = [], _admin: boolean = isAdminView()): RosterEntry[] {
+  return allEntries().sort((a,b) => a.file.localeCompare(b.file));
 }
-
-export function findFile(fileId: string, unsealed: string[] = []): RosterEntry {
-  const entry = allEntries().find((r) => r.file === fileId);
-  if (!entry) return { file: fileId, revealed: false };
-
-  const isPublic = clearanceOf(entry) === "REVEALED";
-  const isPersonallyUnsealed = unsealed.includes(entry.file) || isAdminView();
-  return isPublic || isPersonallyUnsealed ? { ...entry, revealed: true } : { file: entry.file, revealed: false };
+export function findFile(fileId: string, _unsealed: string[] = []): RosterEntry {
+  return allEntries().find(r => r.file === fileId) ?? { file: fileId, revealed: false };
 }
 
 /** Normalise a name for search: case-insensitive, ignores spaces/symbols. */

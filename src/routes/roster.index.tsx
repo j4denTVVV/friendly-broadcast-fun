@@ -71,7 +71,7 @@ function RosterPage() {
       title="Who's inside?"
       subtitle="Every file has a place here. Most identities are sealed — guess a name in the clearance database to unseal its file."
     >
-      {revealedCount === files.length || adminView ? <BreakoutComplete admin={adminView && revealedCount !== files.length} total={files.length} /> : null}
+      {(files.length > 0 && revealedCount === files.length) ? <BreakoutComplete admin={adminView} total={files.length} /> : null}
 
       <div className="database-summary mb-8 grid-cols-2 sm:grid-cols-4">
         {[["Roster status", adminView ? "ADMIN" : "CLASSIFIED"], ["Files released", String(revealedCount).padStart(2, "0")], ["Files on record", String(files.length).padStart(2, "0")], ["Next reveal", "UNKNOWN"]].map(([label, value]) => <div key={label} className="database-summary-cell"><p className="label-mono">{label}</p><p className="mt-2 font-mono text-sm text-rust">{value}</p></div>)}

@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { Search, Lock, ShieldCheck, FileWarning, Dices } from "lucide-react";
 import { Confetti } from "@/components/prison/Confetti";
 import { PageShell } from "@/components/prison/PageShell";
-import { clearanceOf, creatorDatabase, searchCreator } from "@/lib/roster";
+import { creatorDatabase } from "@/lib/roster";
+import { useServerFn } from "@tanstack/react-start";
+import { getMystery, guessMystery, spinMystery } from "@/lib/mystery.functions";
 import { Button } from "@/components/ui/button";
 import type { RosterEntry } from "@/config/prison";
 
@@ -30,7 +32,7 @@ export const Route = createFileRoute("/reveals")({
   component: RevealsPage,
 });
 
-const SCAN_LINES = ["LOCAL IDENTITY INDEX", "QUERY CHECKED", "FILE STATUS VERIFIED"];
+const SCAN_LINES = ["IDENTITY CHECK", "QUERY CHECKED", "FILE UNSEALED"];
 
 type Phase = "idle" | "scanning" | "match" | "classified" | "nomatch";
 
@@ -179,6 +181,10 @@ function recentSpins(): number[] {
 }
 
 function RevealsPage() {
+  const guess = useServerFn(guessMystery);
+  const spinFile = useServerFn(spinMystery);
+  const loadMystery = useServerFn(getMystery);
+  const [error,setError] = useState("");
   const [query, setQuery] = useState("");
   const [phase, setPhase] = useState<Phase>("idle");
   const [step, setStep] = useState(0);
@@ -227,72 +233,29 @@ function RevealsPage() {
     });
   };
 
-  const spin = () => {
-    if (spinning || spunToday) return;
-    const pool = creatorDatabase().filter(
-      (c) => clearanceOf(c) === "CONFIRMED" && !guests.includes(c.file),
-    );
-    if (pool.length === 0) {
-      setSpinLabel("ALL FILES UNSEALED");
-      return;
-    }
-    const winner = pool[Math.floor(Math.random() * pool.length)];
-    if (!winner) return;
-    setSpinning(true);
-    setPhase("idle");
-    setResult(null);
-    let t = 0;
-    const tick = (delay: number) => {
-      timers.current.push(
-        setTimeout(() => {
-          t += 1;
-          if (delay > 320) {
-            setSpinLabel(`FILE ${winner.file}`);
-            setSpinning(false);
-            setSpunToday(recentSpins().length + 1 >= MAX_SPINS);
-            try {
-              const next = [...recentSpins(), Date.now()];
-              window.localStorage.setItem(SPIN_KEY, JSON.stringify(next));
-              setSpinsLeft(MAX_SPINS - next.length);
-            } catch {
-              /* ignore */
-            }
-            unseal(winner);
-            playSfx("reveal");
-            return;
-          }
-          setSpinLabel(`FILE ${String(Math.floor(Math.random() * 40) + 1).padStart(3, "0")}`);
-          tick(delay * 1.12);
-        }, delay),
-      );
-    };
-    tick(40);
-  };
-
-  const persist = (files: string[]) => {
-    setGuests(files);
+  const spin = async () => {
+    if (spinning) return;
+    setSpinning(true); setError("");
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(files));
-    } catch {
-      /* ignore */
-    }
+      const response = await spinFile({});
+      if (response.error) { setError(response.error); return; }
+      if (response.entry) {
+        setSpinLabel(`FILE ${response.entry.file}`);
+        unseal(response.entry); playSfx("reveal");
+        setSpinsLeft(response.spinsLeft ?? 0); setSpunToday(response.spinsLeft === 0);
+      }
+    } catch { setError("Connection interrupted. Please try again."); }
+    finally { setSpinning(false); }
   };
-
-  const runSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const term = query.trim();
-    if (!term || phase === "scanning") return;
-
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-    setAttempted(term);
-    setResult(null);
-    setStep(SCAN_LINES.length);
-    const entry = searchCreator(term);
-    if (!entry) { setPhase("nomatch"); return; }
-    if (clearanceOf(entry) === "CLASSIFIED") { setPhase("classified"); return; }
-    unseal(entry);
-    playSfx("reveal");
+  const runSearch = async (e: React.FormEvent) => {
+    e.preventDefault(); const term = query.trim(); if (!term || phase === "scanning") return;
+    setAttempted(term); setError(""); setPhase("scanning"); setResult(null);
+    try {
+      const response = await guess({ data: { query: term } });
+      setStep(SCAN_LINES.length);
+      if (!response.matched || !response.entry) { setPhase("nomatch"); return; }
+      unseal(response.entry); playSfx("reveal");
+    } catch { setError("Connection interrupted. Please try again."); setPhase("idle"); }
   };
 
   const reset = () => {
@@ -305,6 +268,11 @@ function RevealsPage() {
   };
 
   useLiveGuests();
+  useEffect(() => {
+    const refresh = async () => { const data = await loadMystery({}); setSpinsLeft(data.spinsLeft); setSpunToday(data.spinsLeft === 0); setGuests(data.entries.filter(e => e.revealed).map(e => e.file)); };
+    void refresh().catch(() => {}); const timer = setInterval(() => void refresh().catch(() => {}),30_000);
+    return () => clearInterval(timer);
+  },[loadMystery]);
   const db = creatorDatabase();
   const unsealed = guests
     .map((file) => db.find((c) => c.file === file))
@@ -356,7 +324,7 @@ function RevealsPage() {
             <p className="spin-display mt-3 font-display text-4xl uppercase tabular-nums sm:text-5xl">{spinLabel}</p>
             <Button
               type="button"
-              onClick={spin}
+              onClick={() => void spin()}
               disabled={spinning || spunToday}
               className="mt-4 inline-flex h-12 items-center gap-3 border border-rust bg-rust px-6 font-mono text-[11px] tracking-[0.28em] text-background uppercase transition-colors hover:bg-foreground disabled:opacity-50"
             >
@@ -366,6 +334,7 @@ function RevealsPage() {
             <p className="mt-3 font-mono text-[10px] tracking-[0.2em] text-muted-foreground uppercase">{spinsLeft} of 3 spins left · resets every 2 hours</p>
           </div>
 
+          {error ? <p role="alert" className="mt-4 text-destructive">{error}</p> : null}
           {phase !== "idle" ? <Terminal lines={SCAN_LINES.slice(0, step)} /> : null}
 
           {phase === "match" && result ? (

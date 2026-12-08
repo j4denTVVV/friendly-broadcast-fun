@@ -118,6 +118,22 @@ export type Database = {
         }
         Relationships: []
       }
+      directory_publication: {
+        Row: {
+          file: string
+          published: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          file: string
+          published?: boolean
+        }
+        Update: {
+          file?: string
+          published?: boolean
+        }
+        Relationships: []
+      }
       guest_presence: {
         Row: {
           file: string

@@ -18,6 +18,8 @@ import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as LiveRouteImport } from './routes/live'
 import { Route as RevealsRouteImport } from './routes/reveals'
 import { Route as TrailerRouteImport } from './routes/trailer'
+import { Route as GuestsIndexRouteImport } from './routes/guests.index'
+import { Route as GuestsSlugRouteImport } from './routes/guests.$slug'
 import { Route as RosterIndexRouteImport } from './routes/roster.index'
 import { Route as RosterFileIdRouteImport } from './routes/roster.$fileId'
 import { Route as ApiPublicGuestPhotoSplatRouteImport } from './routes/api/public/guest-photo.$'
@@ -67,6 +69,16 @@ const TrailerRoute = TrailerRouteImport.update({
   path: '/trailer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuestsIndexRoute = GuestsIndexRouteImport.update({
+  id: '/guests/',
+  path: '/guests/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuestsSlugRoute = GuestsSlugRouteImport.update({
+  id: '/guests/$slug',
+  path: '/guests/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RosterIndexRoute = RosterIndexRouteImport.update({
   id: '/roster/',
   path: '/roster/',
@@ -94,7 +106,9 @@ export interface FileRoutesByFullPath {
   '/live': typeof LiveRoute
   '/reveals': typeof RevealsRoute
   '/trailer': typeof TrailerRoute
+  '/guests/$slug': typeof GuestsSlugRoute
   '/roster/$fileId': typeof RosterFileIdRoute
+  '/guests/': typeof GuestsIndexRoute
   '/roster/': typeof RosterIndexRoute
   '/api/public/guest-photo/$': typeof ApiPublicGuestPhotoSplatRoute
 }
@@ -108,7 +122,9 @@ export interface FileRoutesByTo {
   '/live': typeof LiveRoute
   '/reveals': typeof RevealsRoute
   '/trailer': typeof TrailerRoute
+  '/guests/$slug': typeof GuestsSlugRoute
   '/roster/$fileId': typeof RosterFileIdRoute
+  '/guests': typeof GuestsIndexRoute
   '/roster': typeof RosterIndexRoute
   '/api/public/guest-photo/$': typeof ApiPublicGuestPhotoSplatRoute
 }
@@ -123,7 +139,9 @@ export interface FileRoutesById {
   '/live': typeof LiveRoute
   '/reveals': typeof RevealsRoute
   '/trailer': typeof TrailerRoute
+  '/guests/$slug': typeof GuestsSlugRoute
   '/roster/$fileId': typeof RosterFileIdRoute
+  '/guests/': typeof GuestsIndexRoute
   '/roster/': typeof RosterIndexRoute
   '/api/public/guest-photo/$': typeof ApiPublicGuestPhotoSplatRoute
 }
@@ -139,7 +157,9 @@ export interface FileRouteTypes {
     | '/live'
     | '/reveals'
     | '/trailer'
+    | '/guests/$slug'
     | '/roster/$fileId'
+    | '/guests/'
     | '/roster/'
     | '/api/public/guest-photo/$'
   fileRoutesByTo: FileRoutesByTo
@@ -153,7 +173,9 @@ export interface FileRouteTypes {
     | '/live'
     | '/reveals'
     | '/trailer'
+    | '/guests/$slug'
     | '/roster/$fileId'
+    | '/guests'
     | '/roster'
     | '/api/public/guest-photo/$'
   id:
@@ -167,7 +189,9 @@ export interface FileRouteTypes {
     | '/live'
     | '/reveals'
     | '/trailer'
+    | '/guests/$slug'
     | '/roster/$fileId'
+    | '/guests/'
     | '/roster/'
     | '/api/public/guest-photo/$'
   fileRoutesById: FileRoutesById
@@ -182,7 +206,9 @@ export interface RootRouteChildren {
   LiveRoute: typeof LiveRoute
   RevealsRoute: typeof RevealsRoute
   TrailerRoute: typeof TrailerRoute
+  GuestsSlugRoute: typeof GuestsSlugRoute
   RosterFileIdRoute: typeof RosterFileIdRoute
+  GuestsIndexRoute: typeof GuestsIndexRoute
   RosterIndexRoute: typeof RosterIndexRoute
   ApiPublicGuestPhotoSplatRoute: typeof ApiPublicGuestPhotoSplatRoute
 }
@@ -252,6 +278,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrailerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guests/': {
+      id: '/guests/'
+      path: '/guests'
+      fullPath: '/guests/'
+      preLoaderRoute: typeof GuestsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guests/$slug': {
+      id: '/guests/$slug'
+      path: '/guests/$slug'
+      fullPath: '/guests/$slug'
+      preLoaderRoute: typeof GuestsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/roster/': {
       id: '/roster/'
       path: '/roster'
@@ -286,7 +326,9 @@ const rootRouteChildren: RootRouteChildren = {
   LiveRoute: LiveRoute,
   RevealsRoute: RevealsRoute,
   TrailerRoute: TrailerRoute,
+  GuestsSlugRoute: GuestsSlugRoute,
   RosterFileIdRoute: RosterFileIdRoute,
+  GuestsIndexRoute: GuestsIndexRoute,
   RosterIndexRoute: RosterIndexRoute,
   ApiPublicGuestPhotoSplatRoute: ApiPublicGuestPhotoSplatRoute,
 }

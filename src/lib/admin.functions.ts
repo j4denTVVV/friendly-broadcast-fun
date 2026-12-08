@@ -216,6 +216,13 @@ export type GuestRow = {
   clearance: string;
   published: boolean;
   deleted?: boolean;
+  username?: string | null;
+  location?: string | null;
+  background?: string;
+  categories?: string;
+  streaming_history?: string;
+  highlights?: string;
+  inside?: boolean;
 };
 
 export const listGuests = createServerFn({ method: "POST" }).handler(async () => {
@@ -223,7 +230,15 @@ export const listGuests = createServerFn({ method: "POST" }).handler(async () =>
   const db = await admin();
   const { data, error } = await db.from("guests").select("*").order("file", { ascending: true });
   if (error) throw new Error(error.message);
-  return (data ?? []) as unknown as GuestRow[];
+  const { data: presence, error: presenceError } = await db.from("guest_presence").select("file,inside");
+  if (presenceError) throw new Error(presenceError.message);
+  return (data ?? []).map(g => ({ ...g, inside: presence?.find(p => p.file === g.file)?.inside ?? false })) as unknown as GuestRow[];
+});
+
+export const listBuiltInGuests = createServerFn({ method: "POST" }).handler(async () => {
+  await requireAdmin();
+  const { roster } = await import("@/config/roster-data.server");
+  return roster;
 });
 
 export const saveGuest = createServerFn({ method: "POST" })
@@ -238,6 +253,12 @@ export const saveGuest = createServerFn({ method: "POST" })
       role: data.role.trim().slice(0, 60) || "GUEST",
       platform: data.platform?.trim() || null,
       bio: data.bio.slice(0, 4000),
+      username: data.username?.trim().slice(0,100) || null,
+      location: data.location?.trim().slice(0,200) || null,
+      background: (data.background ?? "").slice(0,4000),
+      categories: (data.categories ?? "").slice(0,1000),
+      streaming_history: (data.streaming_history ?? "").slice(0,4000),
+      highlights: (data.highlights ?? "").slice(0,4000),
       image_url: data.image_url?.trim() || null,
       socials: (data.socials ?? []).filter((s) => s.url?.startsWith("http")).slice(0, 12),
       clearance: data.clearance,
@@ -250,10 +271,21 @@ export const saveGuest = createServerFn({ method: "POST" })
       const { data: existing } = await db.from("guests").select("id").eq("file", row.file).limit(1);
       id = existing?.[0]?.id;
     }
+    // Hide unpublished profiles before saving, so failed writes cannot expose drafts.
+    if (!data.published) {
+      const { error: hideError } = await db.from("directory_publication").upsert({ file: row.file, published: false });
+      if (hideError) throw new Error(hideError.message);
+    }
     const full = { ...row, deleted: false };
     const q = id ? db.from("guests").update(full).eq("id", id) : db.from("guests").insert(full);
     const { error } = await q;
     if (error) throw new Error(error.message);
+    const { error: publicationError } = await db.from("directory_publication").upsert({ file: row.file, published: data.published });
+    if (publicationError) throw new Error(publicationError.message);
+    if (typeof data.inside === "boolean") {
+      const { error: presenceError } = await db.from("guest_presence").upsert({ file: row.file, inside: data.inside, updated_at: new Date().toISOString() });
+      if (presenceError) throw new Error(presenceError.message);
+    }
     return { ok: true as const };
   });
 
@@ -262,6 +294,10 @@ export const deleteGuest = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdmin();
     const db = await admin();
+    const { data: guest, error: readError } = await db.from("guests").select("file,deleted").eq("id",data.id).single();
+    if (readError) throw new Error(readError.message);
+    const { error: publicationError } = await db.from("directory_publication").upsert({ file: guest.file, published: guest.deleted === true });
+    if (publicationError) throw new Error(publicationError.message);
     const { error } = await db.from("guests").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true as const };
@@ -274,6 +310,8 @@ export const removeBuiltInGuest = createServerFn({ method: "POST" })
     await requireAdmin();
     const db = await admin();
     const { data: existing } = await db.from("guests").select("id").eq("file", data.file).limit(1);
+    const { error: hideError } = await db.from("directory_publication").upsert({ file: data.file, published: false });
+    if (hideError) throw new Error(hideError.message);
     const row = { file: data.file, name: data.name, published: false, deleted: true, updated_at: new Date().toISOString() };
     const id = existing?.[0]?.id;
     const { error } = id ? await db.from("guests").update(row).eq("id", id) : await db.from("guests").insert(row);

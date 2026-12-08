@@ -5,12 +5,13 @@ import { ImageUp, Pencil, Plus, RotateCcw, Search, Trash2, UserRound, X } from "
 import {
   deleteGuest,
   listGuests,
+  listBuiltInGuests,
   removeBuiltInGuest,
   saveGuest,
   uploadGuestPhoto,
   type GuestRow,
 } from "@/lib/admin.functions";
-import { roster as baseRoster } from "@/config/prison";
+import type { RosterEntry } from "@/config/prison";
 
 type Item = {
   file: string;
@@ -33,6 +34,13 @@ const empty = {
   socialsText: "",
   clearance: "CONFIRMED",
   published: true,
+  username: "",
+  location: "",
+  background: "",
+  categories: "",
+  streaming_history: "",
+  highlights: "",
+  inside: true,
 };
 type Draft = typeof empty & { id?: string };
 
@@ -54,6 +62,8 @@ function parseSocials(text: string) {
 
 export function GuestsAdmin({ onCount }: { onCount?: (n: number) => void }) {
   const load = useServerFn(listGuests);
+  const loadBuiltIn = useServerFn(listBuiltInGuests);
+  const [baseRoster,setBaseRoster] = useState<RosterEntry[]>([]);
   const save = useServerFn(saveGuest);
   const remove = useServerFn(deleteGuest);
   const removeOriginal = useServerFn(removeBuiltInGuest);
@@ -68,10 +78,11 @@ export function GuestsAdmin({ onCount }: { onCount?: (n: number) => void }) {
   const [query, setQuery] = useState("");
 
   const refresh = useCallback(async () => {
-    const g = await load({});
+    const [g,base] = await Promise.all([load({}),loadBuiltIn({})]);
+    setBaseRoster(base);
     setGuests(g);
     onCount?.(g.length);
-  }, [load, onCount]);
+  }, [load, loadBuiltIn, onCount]);
   useEffect(() => {
     void refresh().catch(() => {});
   }, [refresh]);
@@ -96,7 +107,7 @@ export function GuestsAdmin({ onCount }: { onCount?: (n: number) => void }) {
     for (const row of byFile.values())
       list.push({ file: row.file, name: row.name, role: row.role, image: row.image_url ?? undefined, original: false, removed: false, row });
     return list.sort((a, b) => a.file.localeCompare(b.file));
-  }, [guests]);
+  }, [guests,baseRoster]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -120,6 +131,13 @@ export function GuestsAdmin({ onCount }: { onCount?: (n: number) => void }) {
       socialsText: (row?.socials ?? base?.socials ?? []).map((s) => `${s.platform} | ${s.url}`).join("\n"),
       clearance: row?.clearance ?? base?.clearance ?? "CONFIRMED",
       published: row?.published ?? true,
+      username: row?.username ?? base?.username ?? "",
+      location: row?.location ?? "",
+      background: row?.background ?? "",
+      categories: row?.categories ?? "",
+      streaming_history: row?.streaming_history ?? "",
+      highlights: row?.highlights ?? "",
+      inside: row?.inside ?? true,
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -168,7 +186,7 @@ export function GuestsAdmin({ onCount }: { onCount?: (n: number) => void }) {
           try {
             const { socialsText, ...rest } = draft;
             await save({ data: { ...rest, socials: parseSocials(socialsText) } });
-            setNotice(`${draft.name.toUpperCase()} saved — live for everyone now.`);
+            setNotice(`${draft.name.toUpperCase()} saved.`);
             (setDraft({ ...empty }), setFallbackImage(undefined));
             await refresh();
           } catch (err) {
@@ -258,6 +276,10 @@ export function GuestsAdmin({ onCount }: { onCount?: (n: number) => void }) {
           ) : null}
         </div>
         {field("aliases", "Search nicknames (comma separated)", "NICK, OTHER NAME")}
+        <div className="grid gap-4 sm:grid-cols-2">{field("username","Public username")}{field("location","Verified location")}</div>
+        {field("categories","Content categories (comma separated)")}
+        {([ ["background","Verified background"], ["streaming_history","Streaming history"], ["highlights","Collaborations & achievements"] ] as const).map(([key,label]) => <div key={key}><label className="label-mono block">{label}</label><textarea rows={3} value={draft[key]} onChange={e => setDraft({ ...draft,[key]:e.target.value })} className={input} /></div>)}
+        <label className="hairline flex items-center justify-between gap-4 p-4"><span className="label-mono">Inside the facility (private)</span><input type="checkbox" checked={draft.inside} onChange={e => setDraft({ ...draft, inside:e.target.checked })} /></label>
         <div>
           <label className="label-mono block">Bio</label>
           <textarea
@@ -291,7 +313,7 @@ export function GuestsAdmin({ onCount }: { onCount?: (n: number) => void }) {
             </select>
           </div>
           <label className="hairline mt-6 flex cursor-pointer items-center justify-between bg-background/50 px-4 py-2.5">
-            <span className="label-mono">{draft.published ? "Live on site" : "Draft (hidden)"}</span>
+            <span className="label-mono">{draft.published ? "Public directory" : "Draft (hidden)"}</span>
             <input
               type="checkbox"
               checked={draft.published}

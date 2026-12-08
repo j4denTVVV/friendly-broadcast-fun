@@ -15,6 +15,13 @@
       "when": 1796486955217,
       "tag": "0001_guest_directory_and_presence",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796768344310,
+      "tag": "0002_public_directory_visibility",
+      "breakpoints": true
     }
   ]
 }
