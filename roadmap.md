@@ -30,6 +30,7 @@
 - [ ] Verify application submission and unlocked control-room workflows where credentials permit
 
 ## Public guests directory
+- [ ] Continue directory, public profiles, private mystery checks and Twitch live indicators; verify desktop/mobile and public page source
 - [ ] "The Guests" public directory with search/filter and per-creator SEO pages (server-rendered, Person data, sitemap)
 - [ ] Keep "Who's Inside?" as a separate guessing game; inside status stays private on the server
 - [ ] Manage new profile fields and inside status in the control room
