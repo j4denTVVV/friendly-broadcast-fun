@@ -39,3 +39,4 @@
 - [ ] Live badge next to guests only when they are live on Twitch (needs Twitch connection)
 - [x] Connect Twitch and implement server-side live checks and directory/profile badges
 - [ ] Verify live Twitch responses, profile editing and mystery flows end-to-end; add rule tests
+- [ ] Confirm the fourth always-public creator (waiting on user)

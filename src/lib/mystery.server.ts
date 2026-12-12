@@ -21,9 +21,10 @@ async function source() {
   return { guests, inside: new Set((presence ?? []).filter(p => p.inside).map(p => p.file)), edits: edits ?? [] };
 }
 export async function mysteryState() {
-  const [{ guests, inside }, session, admin] = await Promise.all([source(),discoverySession(),getAdminSession()]);
+  const [{ guests, inside, edits }, session, admin] = await Promise.all([source(),discoverySession(),getAdminSession()]);
+  const isPublic = (file: string) => (edits.find(e => e.file === file)?.clearance ?? roster.find(r => r.file === file)?.clearance) === 'REVEALED';
   const files = session.data.files ?? []; const isAdmin = admin.data.unlocked === true;
-  const entries: RosterEntry[] = guests.map(g => isAdmin || (files.includes(g.file) && inside.has(g.file))
+  const entries: RosterEntry[] = guests.map(g => isAdmin || isPublic(g.file) || (files.includes(g.file) && inside.has(g.file))
     ? { file: g.file, name: g.name, bio: g.bio, ...(g.image ? { image: g.image } : {}), socials: g.socials, revealed: true, status: 'FILE UNSEALED' }
     : { file: g.file, revealed: false });
   return { entries, admin: isAdmin, spinsLeft: remainingSpins(session.data.spins ?? [],Date.now()) };
@@ -45,7 +46,7 @@ export async function spinCreator() {
   const session = await discoverySession(); const now = Date.now();
   if (remainingSpins(session.data.spins ?? [],now) === 0) return { error: 'All 3 spins used. Try again when your two-hour window renews.' };
   const { guests, inside, edits } = await source();
-  const available = guests.filter(g => inside.has(g.file) && (edits.find(e => e.file === g.file)?.clearance ?? roster.find(r => r.file === g.file)?.clearance) !== 'CLASSIFIED');
+  const available = guests.filter(g => inside.has(g.file) && (edits.find(e => e.file === g.file)?.clearance ?? roster.find(r => r.file === g.file)?.clearance) !== 'CLASSIFIED' && (edits.find(e => e.file === g.file)?.clearance ?? roster.find(r => r.file === g.file)?.clearance) !== 'REVEALED');
   const pool = eligibleSpinFiles(available.map(g => g.file),session.data.files ?? []);
   const file = pool[Math.floor(Math.random()*pool.length)];
   if (!file) return { error: 'No hidden files left to unseal.' };
@@ -58,7 +59,7 @@ export async function claimWelcome() {
   const session = await discoverySession();
   if (session.data.welcomed) return { entries: [] as RosterEntry[] };
   const { guests, inside, edits } = await source();
-  const pool = guests.filter(g => inside.has(g.file) && (edits.find(e => e.file === g.file)?.clearance ?? roster.find(r => r.file === g.file)?.clearance) !== 'CLASSIFIED').map(g => g.file);
+  const pool = guests.filter(g => inside.has(g.file) && (edits.find(e => e.file === g.file)?.clearance ?? roster.find(r => r.file === g.file)?.clearance) !== 'CLASSIFIED' && (edits.find(e => e.file === g.file)?.clearance ?? roster.find(r => r.file === g.file)?.clearance) !== 'REVEALED').map(g => g.file);
   const held = session.data.files ?? [];
   const picked = pickWelcomeFiles(pool, held);
   await session.update({ ...session.data, files: [...held, ...picked], welcomed: true });
