@@ -17,6 +17,7 @@ import { Toaster } from "sonner";
 import { Atmosphere } from "@/components/prison/Atmosphere";
 import { SiteHeader } from "@/components/prison/SiteHeader";
 import { LiveNotifications } from "@/components/prison/LiveNotifications";
+import { WelcomeDrop } from "@/components/prison/WelcomeDrop";
 import { UiSfx } from "@/components/prison/UiSfx";
 import { SiteFooter } from "@/components/prison/SiteFooter";
 
@@ -145,6 +146,7 @@ function RootComponent() {
       <SiteFooter />
       <Toaster theme="dark" position="bottom-right" />
       <LiveNotifications />
+      {!pathname.startsWith("/admin") && <WelcomeDrop />}
       <UiSfx />
       <ScrollReveal />
     </QueryClientProvider>

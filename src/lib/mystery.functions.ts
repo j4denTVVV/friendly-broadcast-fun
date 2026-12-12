@@ -9,3 +9,6 @@ export const guessMystery = createServerFn({ method: 'POST' }).inputValidator(z.
 export const spinMystery = createServerFn({ method: 'POST' }).handler(async () => {
   const { spinCreator } = await import('./mystery.server'); return spinCreator();
 });
+export const claimWelcomeMystery = createServerFn({ method: 'POST' }).handler(async () => {
+  const { claimWelcome } = await import('./mystery.server'); return claimWelcome();
+});

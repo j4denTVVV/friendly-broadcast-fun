@@ -10,7 +10,6 @@ import logoAsset from "@/assets/ps-logo.png";
 
 export const navLinks = [
   { to: "/", label: "Home" },
-  { to: "/guests", label: "The Guests" },
   { to: "/roster", label: "Who's Inside?" },
   { to: "/about", label: "About" },
   { to: "/trailer", label: "Watch" },
@@ -59,7 +58,7 @@ export function SiteHeader() {
   }, []);
 
   const isActive = (to: Destination) =>
-    location.pathname === to || ((to === "/roster" || to === "/guests") && location.pathname.startsWith(`${to}/`));
+    location.pathname === to || (to === "/roster" && location.pathname.startsWith(`${to}/`));
 
   const startGate = (event: MouseEvent<HTMLAnchorElement>, to: Destination) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

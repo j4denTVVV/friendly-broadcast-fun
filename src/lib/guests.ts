@@ -28,3 +28,10 @@ export const SPIN_LIMIT = 3;
 export const SPIN_WINDOW = 2 * 60 * 60 * 1000;
 export function eligibleSpinFiles(files: string[], unsealed: string[]) { return files.filter(file => !unsealed.includes(file)); }
 export function remainingSpins(times: number[], now: number) { return Math.max(0, SPIN_LIMIT - times.filter(t => t > now - SPIN_WINDOW && t <= now).length); }
+export const WELCOME_COUNT = 3;
+/** Picks up to `count` distinct files from the pool, never ones the visitor already holds. */
+export function pickWelcomeFiles(pool: string[], held: string[], count = WELCOME_COUNT, rand: () => number = Math.random) {
+  const open = pool.filter(f => !held.includes(f)); const out: string[] = [];
+  while (out.length < count && open.length) out.push(open.splice(Math.floor(rand() * open.length), 1)[0]!);
+  return out;
+}

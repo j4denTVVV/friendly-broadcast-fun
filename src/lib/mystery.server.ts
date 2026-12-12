@@ -2,13 +2,13 @@ import { useSession } from '@tanstack/react-start/server';
 import { getAdminSession } from './admin-session.server';
 import { roster } from '@/config/roster-data.server';
 import { readPublicGuests } from './guests.server';
-import { eligibleSpinFiles, normalizeGuess, remainingSpins, SPIN_WINDOW } from './guests';
+import { pickWelcomeFiles, eligibleSpinFiles, normalizeGuess, remainingSpins, SPIN_WINDOW } from './guests';
 import type { RosterEntry } from '@/config/prison';
-type Discovery = { files?: string[]; spins?: number[] };
+type Discovery = { files?: string[]; spins?: number[]; welcomed?: boolean };
 async function discoverySession() {
   const password = process.env['SESSION_SECRET'];
   if (!password) throw new Error('Discovery service unavailable');
-  return useSession<Discovery>({ password, name: 'ps-discovery', maxAge: 60*60*24, cookie: { httpOnly: true, secure: true, sameSite: 'lax', path: '/' } });
+  return useSession<Discovery>({ password, name: 'ps-discovery', maxAge: 60*60*24*365, cookie: { httpOnly: true, secure: true, sameSite: 'lax', path: '/' } });
 }
 async function source() {
   const guests = await readPublicGuests();
@@ -52,4 +52,16 @@ export async function spinCreator() {
   await session.update({ files: [...(session.data.files ?? []),file], spins: [...(session.data.spins ?? []).filter(t => t > now-SPIN_WINDOW),now] });
   const state = await mysteryState();
   return { entry: state.entries.find(e => e.file === file), spinsLeft: state.spinsLeft };
+}
+/** First visit only: unseals 3 random inside files the visitor keeps. */
+export async function claimWelcome() {
+  const session = await discoverySession();
+  if (session.data.welcomed) return { entries: [] as RosterEntry[] };
+  const { guests, inside, edits } = await source();
+  const pool = guests.filter(g => inside.has(g.file) && (edits.find(e => e.file === g.file)?.clearance ?? roster.find(r => r.file === g.file)?.clearance) !== 'CLASSIFIED').map(g => g.file);
+  const held = session.data.files ?? [];
+  const picked = pickWelcomeFiles(pool, held);
+  await session.update({ ...session.data, files: [...held, ...picked], welcomed: true });
+  const state = await mysteryState();
+  return { entries: state.entries.filter(e => picked.includes(e.file)) };
 }

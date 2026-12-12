@@ -583,3 +583,22 @@ a:hover .brand-mark { transform: rotate(-3deg) scale(1.04); opacity: 1; }
 }
 
 .admin-entry h1, .admin-entry h2, .admin-entry h3 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+
+/* Welcome gift + admin boot */
+@keyframes drop-pop { 0% { opacity: 0; transform: translateY(40px) scale(0.6) rotate(-6deg); } 60% { opacity: 1; transform: translateY(-8px) scale(1.06) rotate(1deg); } 100% { opacity: 1; transform: none; } }
+@keyframes drop-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes boot-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes boot-fill { from { width: 0; } to { width: 100%; } }
+@keyframes admin-rise { from { opacity: 0; transform: translateY(18px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.drop-backdrop { animation: drop-fade 0.4s ease-out both; }
+.drop-card { opacity: 0; animation: drop-pop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.boot-line { opacity: 0; animation: boot-in 0.35s ease-out both; }
+.boot-bar { animation: boot-fill 3s 0.8s cubic-bezier(0.6, 0, 0.3, 1) both; }
+.admin-entry section > * { animation: admin-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.admin-entry section > *:nth-child(2) { animation-delay: 0.08s; }
+.admin-entry section > *:nth-child(3) { animation-delay: 0.16s; }
+.admin-entry section > *:nth-child(4) { animation-delay: 0.24s; }
+.admin-entry section > *:nth-child(n+5) { animation-delay: 0.32s; }
+.admin-entry button:has(> .font-display) { transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+.admin-entry button:has(> .font-display):hover { transform: translateY(-3px); box-shadow: 0 12px 30px -14px var(--signal); }
+@media (prefers-reduced-motion: reduce) { .drop-card, .drop-backdrop, .boot-line, .boot-bar, .admin-entry section > * { animation: none; opacity: 1; } }

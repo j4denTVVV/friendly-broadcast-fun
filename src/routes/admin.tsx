@@ -170,7 +170,7 @@ function AdminPage() {
   ];
 
   return (
-    <div className="admin-entry min-h-screen pt-24"><WelcomeIntro /><SystemTicker /><section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+    <div className="admin-entry min-h-screen pt-24"><WelcomeIntro admin /><SystemTicker /><section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
       {accessing && <div aria-live="polite" className="admin-access-flash fixed inset-0 z-[60] flex items-center justify-center bg-background font-display text-5xl uppercase text-signal">Access granted</div>}
       <div className="admin-terminal-stripe h-1.5" />
       <div className="flex flex-wrap items-center justify-between gap-4 border-x border-b-2 border-border bg-background px-5 py-4 sm:px-7">
